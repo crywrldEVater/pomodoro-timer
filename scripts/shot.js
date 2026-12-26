@@ -6,6 +6,7 @@ const SKINS = ['minimal', 'glass', 'pixel', 'hud', 'cassette', 'hourglass', 'fli
 const prefix = process.argv[2] || 'r1';
 const only = process.argv[3] ? process.argv[3].split(',') : null;
 const withSet = process.argv[4] === 'set';
+const lang = process.env.SHOT_LANG || 'zh';
 
 app.whenReady().then(async () => {
   const win = new BrowserWindow({
@@ -14,6 +15,7 @@ app.whenReady().then(async () => {
   });
   await win.webContents.session.clearStorageData({ storages: ['localstorage'] });
   await win.loadFile(path.join(__dirname, '..', 'index.html'));
+  await win.webContents.executeJavaScript(`document.querySelector('input[name=lang][value=${lang}').click(); 1`);
   const dir = path.join(__dirname, '..', 'shots');
   fs.mkdirSync(dir, { recursive: true });
   for (const s of SKINS) {
