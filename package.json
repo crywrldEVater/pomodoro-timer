@@ -1,0 +1,26 @@
+{
+  "name": "pomodoro",
+  "version": "2.0.0",
+  "description": "番茄时钟",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "shot": "electron scripts/shot.js",
+    "check": "electron scripts/check.js",
+    "build": "node scripts/build.js",
+    "dist": "node scripts/build.js"
+  },
+  "devDependencies": {
+    "electron": "^37.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.study.pomodoro",
+    "productName": "番茄时钟",
+    "files": ["main.js", "index.html", "styles.css"],
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.education"
+    }
+  }
+}

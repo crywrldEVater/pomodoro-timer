@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'">
+<title>番茄时钟</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="theme-minimal">
+<div class="deco" aria-hidden="true">
+  <i class="d1"></i><i class="d2"></i><i class="d3"></i><i class="d4"></i><i class="d5"></i><i class="d6"></i>
+  <div id="flip"><span class="card">0</span><span class="card">0</span><span class="colon">:</span><span class="card">0</span><span class="card">0</span></div>
+</div>
+<header id="top">
+  <span id="state">专注中</span>
+  <button id="open">设置</button>
+</header>
+<main id="stage">
+  <div id="time">25:00</div>
+  <div id="count">完成番茄 <b>0</b></div>
+</main>
+<footer id="controls">
+  <button id="start">开始</button>
+  <button id="reset">重置</button>
+  <button id="skip">跳过休息</button>
+</footer>
+<div id="settings" hidden>
+  <div class="durs">
+    <label>专注（分）<input id="i-focus" type="number" min="1" max="99"></label>
+    <label>短休（分）<input id="i-short" type="number" min="1" max="99"></label>
+    <label>长休（分）<input id="i-long" type="number" min="1" max="99"></label>
+  </div>
+  <div class="togs">
+    <label><input id="c-notify" type="checkbox">时间到通知</label>
+    <label><input id="c-top" type="checkbox">窗口置顶</label>
+  </div>
+  <div class="skins">
+    <label class="sw sw-minimal"><input type="radio" name="skin" value="minimal"><i></i><span>极简白</span></label>
+    <label class="sw sw-glass"><input type="radio" name="skin" value="glass"><i></i><span>磨砂玻璃</span></label>
+    <label class="sw sw-pixel"><input type="radio" name="skin" value="pixel"><i></i><span>复古掌机</span></label>
+    <label class="sw sw-hud"><input type="radio" name="skin" value="hud"><i></i><span>战甲 HUD</span></label>
+    <label class="sw sw-cassette"><input type="radio" name="skin" value="cassette"><i></i><span>磁带机</span></label>
+    <label class="sw sw-hourglass"><input type="radio" name="skin" value="hourglass"><i></i><span>沙漏</span></label>
+    <label class="sw sw-flip"><input type="radio" name="skin" value="flip"><i></i><span>翻页钟</span></label>
+    <label class="sw sw-stopwatch"><input type="radio" name="skin" value="stopwatch"><i></i><span>机械秒表</span></label>
+  </div>
+  <button id="close">完成</button>
+</div>
+<script>
+const { ipcRenderer } = require('electron');
+const $ = id => document.getElementById(id);
+const DEF = { focus: 25, short: 5, long: 20, notify: true, top: true, skin: 'minimal' };
+const LABEL = { focus: '专注中', short: '短休息', long: '长休息' };
+const CNT = { minimal: '完成番茄 ', glass: '完成番茄 ', pixel: '通关：', hud: '能量节点：', cassette: '完成番茄 ', hourglass: '完成番茄 ', flip: '完成番茄 ', stopwatch: '完成番茄 ' };
+const cfg = Object.assign({}, DEF, JSON.parse(localStorage.getItem('cfg') || '{}'));
+if (!CNT[cfg.skin]) cfg.skin = DEF.skin;
+
+let mode = 'focus', total = cfg.focus * 60, remain = total, done = 0, running = false, baseAt = 0, baseRemain = 0, tick = null, skin = cfg.skin;
+
+const fmt = s => `${String(s / 60 | 0).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+const cards = [...document.querySelectorAll('#flip .card')];
+cards.forEach(c => c.addEventListener('animationend', () => c.classList.remove('flip')));
+
+function render() {
+  const t = fmt(Math.max(0, remain));
+  $('state').textContent = LABEL[mode];
+  $('time').textContent = t;
+  $('count').innerHTML = `${CNT[skin]}<b>${done}</b>`;
+  $('start').textContent = running ? '暂停' : '开始';
+  document.body.classList.toggle('running', running);
+  document.body.style.setProperty('--p', total ? Math.max(0, Math.min(1, remain / total)).toFixed(4) : '0');
+  const d = t.replace(':', '');
+  cards.forEach((c, i) => {
+    if (c.textContent === d[i]) return;
+    c.textContent = d[i]; c.dataset.d = d[i];
+    c.classList.remove('flip'); void c.offsetWidth; c.classList.add('flip');
+  });
+  document.title = `${t} ${LABEL[mode]}`;
+}
+
+// 时间戳基准：记录起点 baseAt 与起点剩余 baseRemain，每次用差值反算
+const left = () => Math.ceil((baseRemain * 1000 - (Date.now() - baseAt)) / 1000);
+function stop() { clearInterval(tick); tick = null; running = false; }
+function align() {
+  if (!running) return;
+  const l = left();
+  if (l <= 0) return finish();
+  if (l !== remain) { remain = l; render(); }
+}
+function start() {
+  if (running) return;
+  baseAt = Date.now(); baseRemain = remain; running = true;
+  tick = setInterval(align, 250);
+  render();
+}
+function pause() {
+  if (!running) return;
+  const l = left();
+  stop();
+  if (l <= 0) return finish();
+  remain = l; render();
+}
+function setMode(m, auto) {
+  stop();
+  mode = m; total = cfg[m] * 60; remain = total; baseRemain = total;
+  auto ? start() : render();
+}
+function finish() {
+  stop();
+  if (mode === 'focus') {
+    done++;
+    const next = done % 4 === 0 ? 'long' : 'short';
+    notify('专注结束', next === 'long' ? `已完成 ${done} 个番茄，长休息 ${cfg.long} 分钟` : `短休息 ${cfg.short} 分钟`);
+    setMode(next, true);
+  } else {
+    notify(`${LABEL[mode]}结束`, '开始下一个番茄');
+    setMode('focus', false);
+  }
+}
+function notify(title, body) { if (cfg.notify) ipcRenderer.send('notify', { title, body }); }
+function save() { localStorage.setItem('cfg', JSON.stringify(cfg)); }
+function applySkin() {
+  document.body.className = 'theme-' + skin;
+  ipcRenderer.send('glass', skin === 'glass');
+  document.querySelectorAll('input[name=skin]').forEach(r => { r.checked = r.value === skin; });
+}
+function readCfg() {
+  for (const k of ['focus', 'short', 'long']) {
+    const el = $('i-' + k);
+    const v = Math.min(99, Math.max(1, parseInt(el.value, 10) || DEF[k]));
+    cfg[k] = v; el.value = v;
+  }
+  cfg.notify = $('c-notify').checked;
+  cfg.top = $('c-top').checked;
+  save();
+  ipcRenderer.send('top', cfg.top);
+  if (!running) { total = cfg[mode] * 60; remain = total; baseRemain = total; }
+  render();
+}
+
+$('start').onclick = () => running ? pause() : start();
+$('reset').onclick = () => { stop(); total = cfg[mode] * 60; remain = total; baseRemain = total; render(); };
+$('skip').onclick = () => setMode(mode === 'focus' ? 'short' : 'focus', false);
+$('open').onclick = () => { $('settings').hidden = false; };
+$('close').onclick = () => { readCfg(); $('settings').hidden = true; };
+for (const k of ['focus', 'short', 'long']) { $('i-' + k).value = cfg[k]; $('i-' + k).onchange = readCfg; }
+$('c-notify').checked = cfg.notify;
+$('c-top').checked = cfg.top;
+$('c-notify').onchange = readCfg;
+$('c-top').onchange = readCfg;
+document.querySelectorAll('input[name=skin]').forEach(r => r.onchange = () => {
+  if (!r.checked) return;
+  skin = r.value; cfg.skin = skin; save(); applySkin(); render();
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) align(); });
+ipcRenderer.on('resume', align);
+applySkin();
+ipcRenderer.send('top', cfg.top);
+render();
+</script>
+</body>
+</html>
