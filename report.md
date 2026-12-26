@@ -63,3 +63,10 @@ PASS: 0 issues (8 skins x main+settings)
 ## 一句话结论
 
 第 3 天连续用来学习，不会因为视觉设计损失任何功能：8 套皮肤共用同一套按钮位置、热区与全部计时/设置逻辑，计时由时间戳驱动且关闭了后台节流与睡眠漂移，最多只是玻璃透出效果依赖系统、翻页钟时长上限 99 分钟这类显示层面的小局限。
+
+## 增补：语言切换（中文（简体）/ English）
+
+- 设置面板新增分段式语言单选 `input[name=lang]`（zh / en），点击即时切换并写入 `cfg.lang`（localStorage 持久化，重启保持）。
+- 文案字典集中在 `index.html` 的 `T.zh / T.en`：状态（Focusing / Short Break / Long Break）、按钮（Start / Pause / Reset / Skip Break / Settings / Done）、计数前缀（Pomodoros: / Cleared: / Power Nodes:）、设置项（Focus (min) / Short (min) / Long (min) / Notify when done / Always on top）、8 个皮肤名（Minimal / Frosted / Handheld / Armor HUD / Cassette / Hourglass / Flip Clock / Stopwatch）、系统通知标题与正文；静态节点用 `data-i18n` / `data-i18n-skin`，动态文本在 `render()` 里按当前语言取。
+- `#open` 改为 `min-width:46px; width:auto` 以容纳 “Settings”；设置面板高度重新排布（padding 7px 12px，色卡 42px），英文下 `check.js` 同样 0 条：`PASS: 0 issues (2 langs x 8 skins x main+settings)`。
+- 英文截图抽查存于 `shots/en-*.png`（含 `en-set.png` 英文设置面板）。
