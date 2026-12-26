@@ -8,11 +8,9 @@
 
 ## 界面预览（中文界面）
 
-| 极简白（默认） | 磁带机 | 翻页钟 | 沙漏 |
-|---|---|---|---|
-| ![极简白](shots/final-minimal.png) | ![磁带机](shots/final-cassette.png) | ![翻页钟](shots/final-flip.png) | ![沙漏](shots/final-hourglass.png) |
+<p align="center"><img src="shots/preview-zh.png" alt="中文界面四套皮肤：极简白、磁带机、翻页钟、沙漏" width="720"></p>
 
-> 上面 4 张是中文界面的实际截图（`shots/final-*.png`）。其余皮肤与英文界面截图见 `shots/`：`final-*.png` 为中文界面，`en-*.png` 为英文界面（含 `en-set.png` 英文设置面板）。
+> 图中依次是：极简白（默认）、磁带机、翻页钟、沙漏，都是中文界面的实际截图（单张原图见 `shots/final-*.png`）。其余皮肤与英文界面截图见 `shots/`：`final-*.png` 为中文界面，`en-*.png` 为英文界面（含 `en-set.png` 英文设置面板）。
 
 ## 功能
 
