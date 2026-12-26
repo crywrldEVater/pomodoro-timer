@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.tools/
+*.log
+.DS_Store
+
+# 只保留最终截图与自检输出，过程图不入库
+shots/r1-*.png
+shots/r2-*.png
+shots/r3-*.png
+shots/r3set-*.png
+shots/r4-*.png
