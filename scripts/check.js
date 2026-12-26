@@ -44,18 +44,21 @@ app.whenReady().then(async () => {
   await win.webContents.session.clearStorageData({ storages: ['localstorage'] });
   await win.loadFile(path.join(__dirname, '..', 'index.html'));
   let n = 0;
-  for (const s of SKINS) {
-    await win.webContents.executeJavaScript(`document.querySelector('input[name=skin][value=${s}]').click(); document.getElementById('settings').hidden = true; 1`);
-    await new Promise(r => setTimeout(r, 250));
-    const main = await win.webContents.executeJavaScript(`(${checker})()`);
-    await win.webContents.executeJavaScript(`document.getElementById('open').click(); 1`);
-    await new Promise(r => setTimeout(r, 80));
-    const set = await win.webContents.executeJavaScript(`(${checker})()`);
-    for (const [tag, res] of [[`${s}`, main], [`${s}+settings`, set]]) {
-      if (res.issues.length) { console.log(`[${tag}] (${res.size})`); for (const i of res.issues) console.log('  - ' + i); }
-      n += res.issues.length;
+  for (const l of ['zh', 'en']) {
+    await win.webContents.executeJavaScript(`document.querySelector('input[name=lang][value=${l}]').click(); 1`);
+    for (const s of SKINS) {
+      await win.webContents.executeJavaScript(`document.querySelector('input[name=skin][value=${s}]').click(); document.getElementById('settings').hidden = true; 1`);
+      await new Promise(r => setTimeout(r, 250));
+      const main = await win.webContents.executeJavaScript(`(${checker})()`);
+      await win.webContents.executeJavaScript(`document.getElementById('open').click(); 1`);
+      await new Promise(r => setTimeout(r, 80));
+      const set = await win.webContents.executeJavaScript(`(${checker})()`);
+      for (const [tag, res] of [[`${l}/${s}`, main], [`${l}/${s}+settings`, set]]) {
+        if (res.issues.length) { console.log(`[${tag}] (${res.size})`); for (const i of res.issues) console.log('  - ' + i); }
+        n += res.issues.length;
+      }
     }
   }
-  console.log(n === 0 ? 'PASS: 0 issues (8 skins x main+settings)' : `FAIL: ${n} issues`);
+  console.log(n === 0 ? 'PASS: 0 issues (2 langs x 8 skins x main+settings)' : `FAIL: ${n} issues`);
   app.exit(n ? 1 : 0);
 });
