@@ -17,7 +17,7 @@ body {
 }
 #top { position: absolute; top: 0; left: 0; right: 0; height: 32px; display: flex; align-items: center; padding: 0 6px 0 12px; z-index: 3; }
 #state { flex: 1; font-size: 13px; letter-spacing: 2px; white-space: nowrap; }
-#open { width: 46px; height: 32px; border: var(--ghost-bd); border-radius: var(--btn-r); background: var(--ghost-bg); color: var(--ghost-fg); font: inherit; font-size: 12px; cursor: pointer; flex: none; }
+#open { width: auto; min-width: 46px; padding: 0 10px; height: 32px; border: var(--ghost-bd); border-radius: var(--btn-r); background: var(--ghost-bg); color: var(--ghost-fg); font: inherit; font-size: 12px; cursor: pointer; flex: none; }
 #stage { position: absolute; top: 32px; bottom: 48px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; z-index: 2; }
 #time { font-size: var(--time-size); font-weight: var(--time-weight); line-height: 1.4; color: var(--time-color); text-shadow: var(--time-shadow); letter-spacing: var(--time-ls); font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; white-space: nowrap; }
 #count { font-size: 12px; line-height: 16px; color: var(--count-color); white-space: nowrap; }
@@ -34,19 +34,26 @@ body {
 #flip { display: none; }
 
 /* ===== 设置面板（覆盖式） ===== */
-#settings { position: absolute; inset: 0; z-index: 9; background: var(--panel-bg); color: var(--panel-fg); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 11px; }
+#settings { position: absolute; inset: 0; z-index: 9; background: var(--panel-bg); color: var(--panel-fg); padding: 7px 12px; display: flex; flex-direction: column; gap: 8px; font-size: 11px; }
 #settings[hidden] { display: none; }
 .durs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
 .durs label { display: flex; flex-direction: column; gap: 2px; font-size: 10px; line-height: 1; }
+.durs label span { line-height: 14px; white-space: nowrap; }
 .durs input { width: 100%; height: 32px; border: 1px solid var(--in-bd); border-radius: 5px; background: var(--in-bg); color: var(--in-fg); font: inherit; font-size: 12px; text-align: center; padding: 0 2px; }
 .togs { display: flex; gap: 6px; }
 .togs label { flex: 1; height: 32px; display: flex; align-items: center; gap: 5px; font-size: 11px; white-space: nowrap; cursor: pointer; }
 .togs input { width: 14px; height: 14px; accent-color: var(--chk); flex: none; }
+.togs span { line-height: 15px; }
+.lang { display: flex; height: 34px; padding: 1px; gap: 2px; border-radius: 6px; background: rgba(128,128,128,.12); }
+.lang label { position: relative; flex: 1; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 5px; }
+.lang input { position: absolute; opacity: 0; width: 0; height: 0; }
+.lang span { padding: 4px 10px; border-radius: 4px; font-size: 11px; line-height: 15px; white-space: nowrap; }
+.lang input:checked + span { background: var(--acc); color: var(--panel-bg); font-weight: 600; }
 .skins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.sw { position: relative; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 6px; background: rgba(128,128,128,0.1); cursor: pointer; }
+.sw { position: relative; height: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 6px; background: rgba(128,128,128,0.1); cursor: pointer; }
 .sw input { position: absolute; opacity: 0; width: 0; height: 0; }
 .sw i { display: block; width: 30px; height: 15px; border-radius: 3px; border: 1px solid var(--panel-line, #ccc); }
-.sw span { font-size: 9px; line-height: 12px; white-space: nowrap; }
+.sw span { font-size: 9px; line-height: 14px; white-space: nowrap; }
 .sw input:checked + i { outline: 2px solid var(--acc); outline-offset: 1px; }
 #close { height: 34px; border: var(--close-bd); border-radius: var(--btn-r); background: var(--close-bg); color: var(--close-fg); font: inherit; font-size: 13px; cursor: pointer; }
 .sw-minimal i { background: #fff; }
