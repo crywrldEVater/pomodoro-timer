@@ -1,72 +1,85 @@
-# 番茄时钟
+# 番茄时钟 Pomodoro Timer
 
-一个 macOS 上的小番茄钟。Electron + 原生 HTML/CSS/JS，界面全部由 CSS 实现，没有外部字体、图片、CDN 或第三方 UI 库，**断网也能用**。
+[English](README.en.md) | **中文（简体）**
 
-窗口固定 **280×320**（内容区 280×292），默认置顶、不挡屏幕其他内容，适合放在屏幕角落或画中画旁边学习用。打开时自动回到上次的位置。
+一个给 macOS 用的极简番茄钟桌面应用：Electron + 原生 HTML/CSS/JS，固定 280×320 小窗，**8 套纯 CSS 皮肤**，无任何外部字体、图片、CDN 或第三方 UI 库，断网可用。适合放在屏幕角落或画中画旁边学习计时。
 
-## 8 套皮肤
+设置面板内可一键切换 **中文（简体）/ English**，界面文案、状态、按钮、皮肤名与系统通知全部随之翻译。
 
-8 套皮肤共用同一套 DOM，只切换 `body` 上的 `theme-*` class，按钮位置和点击区域完全一致（右上「设置」46×32，底部「开始」72×36 /「重置」60×36 /「跳过休息」88×36）。剩余比例由 JS 写入隐藏 CSS 变量 `--p`（0–1），各皮肤的进度表现都由它驱动。
+## 界面预览（中文界面）
 
-| 皮肤 | 母题与独有的计时表现 | 截图 |
-| --- | --- | --- |
-| 极简白 `theme-minimal` | 纯数字 + 细线进度条 | ![](shots/final-minimal.png) |
-| 磨砂玻璃 `theme-glass` | macOS 原生 vibrancy（under-window）+ 环形进度圈 | ![](shots/final-glass.png) |
-| 复古掌机 `theme-pixel` | 灰绿机身 + LCD 屏（60px 等宽数字、网格噪点、DOT MATRIX 印字）+ 掌机配色按键 | ![](shots/final-pixel.png) |
-| 战甲 HUD `theme-hud` | 金红分段弧仪表 + 放射刻度圈 + 刻度尺 + 切角按钮 | ![](shots/final-hud.png) |
-| 磁带机 `theme-cassette` | 磁带外壳 + 标签上的数字 + 两个卷带盘半径随剩余比例变化 | ![](shots/final-cassette.png) |
-| 沙漏 `theme-hourglass` | 上下玻璃腔沙量随进度变化，仅运行中显示流沙线 | ![](shots/final-hourglass.png) |
-| 翻页钟 `theme-flip` | 四张独立数字卡，数字变化时触发翻页动画 | ![](shots/final-flip.png) |
-| 机械秒表 `theme-stopwatch` | 表盘刻度 + 红秒针按剩余比例旋转 + 分针 + 表冠 + 数字窗口 | ![](shots/final-stopwatch.png) |
+| 极简白（默认） | 磁带机 | 翻页钟 | 沙漏 |
+|---|---|---|---|
+| ![极简白](shots/final-minimal.png) | ![磁带机](shots/final-cassette.png) | ![翻页钟](shots/final-flip.png) | ![沙漏](shots/final-hourglass.png) |
+
+> 上面 4 张是中文界面的实际截图（`shots/final-*.png`）。其余皮肤与英文界面截图见 `shots/`：`final-*.png` 为中文界面，`en-*.png` 为英文界面（含 `en-set.png` 英文设置面板）。
 
 ## 功能
 
-- **计时**：25 分钟专注 / 5 分钟短休息 / 20 分钟长休息，设置里可改为 1–99 分钟；每完成 4 个番茄进入长休息。
-- **时间戳基准计时**：记录 `Date.now()` 起点，每次 tick 用差值反算剩余时间，不做计数累加；`webPreferences.backgroundThrottling: false`，主进程 `powerMonitor.on('resume')` 和页面 `visibilitychange` 都会在唤醒 / 恢复可见后立即对齐剩余时间，睡眠和后台都不会漂移。
-- **操作**：开始 / 暂停、重置、跳过休息（专注中点击会跳到短休息并暂停）、状态显示「专注中 / 短休息 / 长休息」、完成番茄计数、到时系统通知、窗口置顶开关。
-- **设置持久化**：时长、通知、置顶、当前皮肤全部存 `localStorage`；窗口位置写入 `userData/window.json`，下次打开自动恢复（并校验显示器范围，换屏幕不会跑到画面外）。
-- **设置面板**为覆盖式面板，不改变窗口尺寸。
+- **番茄节奏**：25 分钟专注 / 5 分钟短休息 / 20 分钟长休息，设置里可改为 1–99 分钟；每完成 4 个番茄进入长休息。
+- **计时准确优先**：用 `Date.now()` 记录本轮起点 `baseAt` 与起点剩余 `baseRemain`，每次 tick 用 `(baseRemain*1000 - (now - baseAt))/1000` 向上取整反算剩余，不做 `+= 1` 累加；`webPreferences.backgroundThrottling: false` 防止窗口在后台被降频；主进程监听 `powerMonitor.on('resume')`，页面监听 `visibilitychange`，睡眠唤醒或重新可见时立即按时间戳重新对齐。
+- **操作**：开始 / 暂停、重置、跳过休息（专注中点击会跳到短休息并暂停，不计入完成数）、设置。四个操作始终可用。
+- **状态**：专注中 / 短休息 / 长休息。
+- **计数**：统计已完成番茄数（部分皮肤有本地化文案：通关 / 能量节点）。
+- **通知**：时间到弹系统通知（可在设置里关闭）。
+- **窗口**：固定 280×320，不可缩放、不可最大化；**默认置顶**，可在设置中关闭；记住上次窗口位置（`userData/window.json`），下次打开回到原处。
+- **设置持久化**：专注/短休/长休时长、通知开关、窗口置顶、当前皮肤、语言全部写入 `localStorage`，重启后保持。
+- **语言**：设置面板内分段单选 `中文（简体） | English`，点击即时切换且持久化；8 套皮肤、按钮、状态、计数、皮肤名、系统通知全部翻译。
+- **8 套皮肤共用同一套 DOM**，只切换 `body` 上的 `theme-*` class；**按钮在 8 套皮肤下位置和热区完全一致**（右上「设置」最小 46×32，底部「开始 72×36 / 重置 60×36 / 跳过休息 88×36」），切换皮肤不改窗口尺寸、不抖动。
 
-## 技术栈
+## 8 套皮肤
 
-| 项 | 内容 |
-| --- | --- |
-| 运行时 | Electron 37（macOS arm64） |
-| 界面 | 原生 HTML / CSS / JS，纯 CSS 绘制全部界面 |
-| 进程通信 | `ipcRenderer` → `notify` / `top` / `glass` / `resume` |
-| 打包 | electron-builder 26 + ad-hoc codesign |
+| 皮肤 | 母题 / 独有的计时表现 |
+|---|---|
+| 极简白 Minimal | 纯数字 + 细线进度条 |
+| 磨砂玻璃 Frosted | 仅此皮肤开启 macOS 原生 `vibrancy: under-window`（深色外观、透明背景），叠加环形进度圈 |
+| 复古掌机 Handheld | 灰绿机身 + LCD 屏（60px 等宽数字、网格噪点、DOT MATRIX 印字、电源灯） |
+| 战甲 HUD Armor HUD | 金红分段弧仪表 + 放射刻度圈 + 数字两侧刻度尺 + 切角按钮 |
+| 磁带机 Cassette | 磁带外壳 + 标签上的数字，两个卷带盘半径随剩余比例变化（左减右增） |
+| 沙漏 Hourglass | 上下玻璃腔沙量随进度变化，仅运行中显示流沙线 |
+| 翻页钟 Flip Clock | 四张独立 48px 数字卡，数字变化时触发翻页动画 |
+| 机械秒表 Stopwatch | 表盘 60+12 刻度、红秒针按剩余比例旋转、分针、表冠、数字窗口 |
 
-## 目录结构
+> 全部皮肤的进度表现都由同一个隐藏 CSS 变量 `--p`（剩余比例 0–1，由 JS 写入 `body`）驱动。
+> 磨砂玻璃的真实通透来自系统 vibrancy，`capturePage()` 截不到；截图时在玻璃皮肤下垫了一层桌面渐变模拟透出效果，真机以窗口实际效果为准。
+
+## 技术栈与结构
+
+- Electron `^37.0.0` + 原生 HTML / CSS / JS，打包用 `electron-builder ^26.0.0`（仅 devDependencies）。
+- CSS 用变量分层：一套基础变量（尺寸、间距、字号、颜色）+ 每皮肤一组变量覆盖；皮肤专属装饰（仪表、卷轴、沙漏、指针、翻页卡）用伪元素与 `.deco` 里的隐藏节点实现，不参与主布局流。
 
 ```
 .
-├── main.js               # Electron 主进程：280×320 窗口、窗口位置记忆、IPC、powerMonitor
-├── index.html            # 共用 DOM + 全部渲染逻辑（计时、通知、设置、皮肤切换、--p、翻页动画）
-├── styles.css            # 基础变量 + 共用布局 + 8 套皮肤 + 设置面板
-├── package.json          # 脚本与 electron-builder 配置
+├── main.js            # 主进程：280×320 窗口、位置记忆、notify/top/glass IPC、backgroundThrottling:false、powerMonitor resume
+├── index.html         # 共用 DOM + 计时/通知/设置持久化/皮肤与语言切换（约 190 行）+ i18n 字典 T.zh / T.en
+├── styles.css         # 基础变量 + 共用布局 + 8 套皮肤 + 设置面板
+├── package.json
 ├── scripts/
-│   ├── shot.js           # 批量导出 2x 截图到 shots/
-│   ├── check.js          # 溢出 / 越界 / 热区自检（8 皮肤 × 主界面+设置面板）
-│   └── build.js          # 打包 → ad-hoc 签名 → 重封 DMG → 覆盖安装 → 校验
-├── shots/                # 8 套皮肤最终截图 + check 输出
-└── report.md             # 优化报告（截图、母题说明、自检结果、已知问题）
+│   ├── shot.js        # 用 webContents.capturePage() 批量导出 2x PNG 到 shots/（SHOT_LANG=en 拍英文）
+│   ├── check.js       # 溢出/裁剪/热区自检：2 语言 × 8 皮肤 ×（主界面+设置面板）
+│   └── build.js       # 打包 DMG → ad-hoc 签名 → 覆盖安装 /Applications/番茄时钟.app
+├── shots/             # final-*.png（中文界面）、en-*.png（英文界面）、check-output.txt
+├── report.md          # 中文优化报告
+├── report.en.md       # English optimization report
+├── README.md
+└── README.en.md
 ```
 
 ## 运行
 
-需要 Node.js 18+。
+需要 macOS（Apple Silicon）与 Node.js 18+：
 
 ```bash
 npm install
 npm start
 ```
 
-## 检查与截图
+## 自检与截图
 
 ```bash
-npm run check                 # 输出 PASS: 0 issues (8 skins x main+settings)
-npm run shot -- final         # 导出 8 套皮肤截图到 shots/
-npm run shot -- final pixel   # 只导出指定皮肤，第三个参数 set 连设置面板一起截
+npm run check   # 期望输出：PASS: 0 issues (2 langs x 8 skins x main+settings)
+npm run shot    # 导出 shots/r1-<skin>.png；可加参数：electron scripts/shot.js final minimal,hud
+SHOT_LANG=en npx electron scripts/shot.js en   # 英文界面截图
 ```
 
 ## 打包
@@ -75,28 +88,24 @@ npm run shot -- final pixel   # 只导出指定皮肤，第三个参数 set 连�
 npm run build
 ```
 
-`scripts/build.js` 会依次执行 electron-builder 打包 → `codesign --force --deep --sign -` ad-hoc 签名 → 用已签名的 app 重新封装 DMG → 用 `ditto` **覆盖安装到 `/Applications/番茄时钟.app`** → 校验签名。
+`scripts/build.js` 会依次：`electron-builder --mac` 生成 `dist/mac-arm64/番茄时钟.app` → `codesign --force --deep --sign -` 做 ad-hoc 签名（无开发者证书）→ 用已签名的 app 重新封装 `dist/番茄时钟-2.0.0-arm64.dmg` → `ditto` 覆盖安装到 `/Applications/番茄时钟.app` 并校验签名。
 
-> ⚠️ 只适用于 **macOS arm64（Apple Silicon）**，并且会覆盖本机已安装的 `/Applications/番茄时钟.app`。DMG 产物在 `dist/番茄时钟-<version>-arm64.dmg`。
+注意：
 
-### 未公证说明
-
-DMG 是 ad-hoc 签名、未做公证的，首次打开若提示「已损坏」或「无法验证开发者」，执行：
-
-```bash
-xattr -cr /Applications/番茄时钟.app
-```
-
-再打开即可。
+- 会**直接覆盖本机 `/Applications/番茄时钟.app`**，仅适用于 macOS arm64。
+- DMG 未公证；若经 AirDrop 等途径被系统隔离提示「已损坏」，执行 `xattr -cr /Applications/番茄时钟.app` 即可。
+- DMG 约 110MB，超过 GitHub 单文件 100MB 限制，不要提交进仓库；如需分发请放到 Release 附件（v2.0.0 的安装包已挂在 Release 里）。
 
 ## 已知局限
 
-- **磨砂玻璃**的真实 vibrancy 依赖系统，`capturePage()` 截不到，`scripts/shot.js` 截图时在玻璃皮肤下垫了一层桌面渐变模拟透出效果。
-- **翻页钟**是 4 张数字卡（MM:SS），因此时长上限为 99 分钟。
-- **计时状态不跨重启持久化**：剩余秒数和番茄计数在退出后回到 25:00 / 0；设置项和窗口位置会持久化。
-- **专注中按「跳过休息」**会直接进入短休息（暂停态），且不计入完成番茄数。
-- 翻页动画只在数字变化时触发，其余皮肤没有动画 / 过渡。
+- 磨砂玻璃的 vibrancy 只能在真机窗口看到，截图用渐变模拟。
+- 翻页钟为 4 张数字卡（MM:SS），时长上限 99 分钟。
+- 磁带机在剩余时间接近满值时左右卷盘差异较含蓄。
+- 沙漏暂停/未开始时隐藏流沙线；上腔满沙时是一整块金色三角。
+- 仅翻页钟在数字变化时播放 0.28s 翻页动作，其余皮肤无动画/过渡。
+- 计时剩余秒数与已完成番茄数不跨进程持久化（退出重开回到 25:00 / 0）；设置、语言与窗口位置持久化。
+- 专注中按「跳过休息」直接进入短休息（暂停态），不计入完成数。
 
-## 许可
+## License
 
-[MIT](LICENSE)
+[MIT](LICENSE) © crywrldEVater
