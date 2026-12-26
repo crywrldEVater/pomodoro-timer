@@ -1,1 +1,1 @@
-PASS: 0 issues (8 skins x main+settings)
+PASS: 0 issues (2 langs x 8 skins x main+settings)
