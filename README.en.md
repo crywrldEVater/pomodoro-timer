@@ -8,11 +8,9 @@ The Settings panel switches between **中文（简体）** and **English** with 
 
 ## UI preview (English UI)
 
-| Minimal (default) | Cassette | Flip Clock | Hourglass |
-|---|---|---|---|
-| ![Minimal](shots/en-minimal.png) | ![Cassette](shots/en-cassette.png) | ![Flip Clock](shots/en-flip.png) | ![Hourglass](shots/en-hourglass.png) |
+<p align="center"><img src="shots/preview-en.png" alt="Four English-UI skins: Minimal, Cassette, Flip Clock, Hourglass" width="720"></p>
 
-> The 4 screenshots above show the English UI (`shots/en-*.png`). All other skins, plus the Chinese UI, are in `shots/`: `final-*.png` is the Chinese UI, `en-*.png` the English UI (including `en-set.png`, the English Settings panel).
+> From top-left: Minimal (default), Cassette, Flip Clock, Hourglass — all real screenshots of the English UI (individual PNGs in `shots/en-*.png`). All other skins, plus the Chinese UI, are in `shots/`: `final-*.png` is the Chinese UI, `en-*.png` the English UI (including `en-set.png`, the English Settings panel).
 
 ## Features
 
